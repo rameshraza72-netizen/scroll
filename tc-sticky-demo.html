@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrainerCentral — Full Page Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & VARS
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1e3a8a; --blue-mid:#2d4fc4; --blue-lt:#3b5bdb;
+  --orange:#f97316; --green:#10b981; --red:#ef4444;
+  --bg:#f0f4ff; --white:#ffffff; --muted:#64748b;
+  --border:#dde4f0; --card:#ffffff;
+  --hh:64px; /* header height */
+  --radius:14px;
+}
+html{scroll-behavior:auto}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1e293b;overflow-x:hidden}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--hh);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 48px}
+.logo{font-family:'DM Serif Display',serif;font-size:19px;color:var(--orange);text-decoration:none;display:flex;align-items:baseline;gap:3px}
+.logo b{color:var(--blue);font-weight:inherit}
+.logo sub{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400}
+.nav{margin-left:auto;display:flex;gap:26px;align-items:center}
+.nav a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;transition:color .2s}
+.nav a:hover{color:var(--blue)}
+.nav-cta{background:var(--blue-lt);color:#fff!important;padding:9px 20px;border-radius:50px;font-size:13px;font-weight:600;transition:background .2s}
+.nav-cta:hover{background:var(--blue)!important}
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+.pgbar-wrap{position:fixed;top:var(--hh);left:0;right:0;z-index:200;height:3px}
+.pgbar{height:100%;background:linear-gradient(90deg,var(--blue-lt),var(--orange));width:0%;transition:width .08s}
+
+/* ═══════════════════════════════════════════
+   SHARED HELPERS
+═══════════════════════════════════════════ */
+.section-wrap{max-width:1080px;margin:0 auto;padding:0 40px}
+.btn-fill{background:var(--blue-lt);color:#fff;padding:14px 30px;border-radius:50px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:background .2s,transform .15s}
+.btn-fill:hover{background:var(--blue);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--blue-lt);border:2px solid var(--blue-lt);padding:12px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-ghost:hover{background:var(--blue-lt);color:#fff}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-lt)}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue);line-height:1.2}
+.section-title em{font-style:italic;color:var(--blue-lt)}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--hh)+70px) 40px 80px;background:linear-gradient(160deg,#e8efff 0%,#f5f8ff 50%,#fff 100%)}
+.hero .eyebrow{margin-bottom:18px}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.6rem,5.5vw,4.2rem);color:var(--blue);line-height:1.08;max-width:740px;margin-bottom:22px}
+.hero h1 em{font-style:italic;color:var(--orange)}
+.hero p{font-size:17px;color:var(--muted);max-width:520px;line-height:1.75;margin-bottom:34px}
+.hero-btns{display:flex;gap:12px;justify-content:center}
+.scroll-cue{margin-top:54px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.scroll-wheel{width:22px;height:34px;border:2px solid var(--border);border-radius:11px;position:relative}
+.scroll-wheel::after{content:'';position:absolute;left:50%;top:5px;transform:translateX(-50%);width:3px;height:7px;background:var(--muted);border-radius:2px;animation:wd 1.5s ease-in-out infinite}
+@keyframes wd{0%,100%{top:5px;opacity:1}60%{top:16px;opacity:0}}
+
+/* ═══════════════════════════════════════════
+   AUDIENCE SECTION
+═══════════════════════════════════════════ */
+.audience{background:#fff;padding:80px 0}
+.audience-head{text-align:center;margin-bottom:48px}
+.audience-head h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue)}
+.audience-head h2 em{font-style:italic;color:var(--blue-lt)}
+.audience-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.aud-card{border-radius:var(--radius);padding:32px 28px;display:flex;flex-direction:column;gap:14px;border:1.5px solid var(--border);transition:border-color .2s,box-shadow .2s}
+.aud-card:hover{border-color:var(--blue-lt);box-shadow:0 8px 32px rgba(59,91,219,.1)}
+.aud-icon{font-size:36px}
+.aud-card h3{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--blue)}
+.aud-card p{font-size:14px;line-height:1.65;color:var(--muted)}
+.aud-link{color:var(--blue-lt);font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;margin-top:auto}
+.aud-link::after{content:'→';transition:transform .2s}
+.aud-link:hover::after{transform:translateX(4px)}
+
+/* ═══════════════════════════════════════════
+   TESTIMONIALS
+═══════════════════════════════════════════ */
+.testimonials{background:var(--bg);padding:72px 0}
+.test-head{text-align:center;margin-bottom:40px}
+.test-head h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue)}
+.test-head h2 em{font-style:italic;color:var(--blue-lt)}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.test-card{background:#fff;border-radius:var(--radius);padding:28px;border:1.5px solid var(--border);display:flex;flex-direction:column;gap:16px}
+.test-profile{display:flex;align-items:center;gap:12px}
+.test-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.test-name{font-size:14px;font-weight:700;color:#1e293b}
+.test-role{font-size:12px;color:var(--muted)}
+.test-quote{font-size:14px;line-height:1.7;color:#475569;font-style:italic}
+.test-stars{color:#f59e0b;font-size:13px;letter-spacing:1px}
+
+/* ═══════════════════════════════════════════
+   SHARED STICKY SECTION STYLES
+   (used by both .feat-wrap and .sell-wrap)
+═══════════════════════════════════════════ */
+/* Section title — outside sticky, scrolls away */
+.sticky-pre-title{text-align:center;padding:60px 40px 36px;background:#fff}
+.sticky-pre-title h2{font-family:'DM Serif Display',serif;font-size:clamp(1.6rem,2.8vw,2.2rem);color:var(--blue);max-width:660px;margin:0 auto;line-height:1.3}
+.sticky-pre-title h2 em{font-style:italic;color:var(--blue-lt)}
+
+/* Sticky wrapper */
+.sticky-wrap{position:relative}
+.sticky-inner{position:sticky;top:var(--hh);background:#fff;z-index:10;padding-top:16px}
+
+/* Browser frame */
+.card-area{margin:0 auto;max-width:1080px;padding:0 40px}
+.browser-frame{background:#e8edf8;border-radius:16px 16px 0 0;padding:10px 14px 0}
+.browser-dots{display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.bdot{width:11px;height:11px;border-radius:50%}
+.bd-r{background:#fc5f57}.bd-y{background:#febc2e}.bd-g{background:#28c840}
+.url-bar{flex:1;height:22px;background:#fff;border-radius:6px;margin-left:8px;font-size:11px;color:var(--muted);display:flex;align-items:center;padding:0 10px}
+.card-stage{background:#f2f5fc;border-radius:10px 10px 0 0;min-height:340px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:28px}
+
+/* Card layers */
+.sc-card{position:absolute;inset:16px;background:#fff;border-radius:14px;box-shadow:0 2px 16px rgba(30,58,138,.07),0 8px 32px rgba(30,58,138,.04);display:flex;align-items:center;justify-content:center;padding:28px 32px;transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1);opacity:0;pointer-events:none}
+.sc-card.is-active{opacity:1;pointer-events:auto;transform:scale(1) translateY(0);z-index:4}
+.sc-card.is-b1{opacity:.38;transform:scale(.95) translateY(10px);z-index:3}
+.sc-card.is-b2{opacity:.16;transform:scale(.90) translateY(20px);z-index:2}
+
+/* Dots */
+.stage-dots{display:flex;gap:6px;justify-content:center;padding:10px 0 0}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .25s,transform .25s;cursor:pointer}
+.sdot.on{background:var(--blue-lt);transform:scale(1.5)}
+
+/* Bottom row */
+.sticky-bottom{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding:24px 40px 40px;border-top:1px solid var(--border)}
+.headings-wrap{position:relative;min-height:3.6em}
+.s-heading{position:absolute;top:0;left:0;font-family:'DM Serif Display',serif;font-size:clamp(1.9rem,3vw,2.6rem);color:var(--blue);line-height:1.15;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .35s,transform .35s;white-space:pre-line}
+.s-heading.active{opacity:1;pointer-events:auto;transform:none;position:relative}
+.desc-arrows{display:flex;align-items:flex-start;gap:16px}
+.descs-wrap{flex:1;position:relative;min-height:72px}
+.s-desc{position:absolute;top:0;left:0;font-size:15px;line-height:1.75;color:#475569;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.s-desc.active{opacity:1;pointer-events:auto;transform:none;position:relative}
+.arrows{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.arrbtn{width:40px;height:40px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;color:var(--blue);font-size:14px}
+.arrbtn:hover{background:var(--blue-lt);border-color:var(--blue-lt);color:#fff}
+.arrbtn:disabled{opacity:.28;pointer-events:none}
+.card-inner{width:100%}
+
+/* ═══════════════════════════════════════════
+   CARD INNER UIs — SECTION 1 (features)
+═══════════════════════════════════════════ */
+.qlabel{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.qsel{border:1.5px solid var(--blue-lt);border-radius:10px;padding:12px 16px;font-size:14px;font-weight:500;color:var(--blue);display:flex;justify-content:space-between;background:#f0f4ff;margin-bottom:8px}
+.qlist{list-style:none}
+.qlist li{padding:9px 16px;font-size:13px;color:#334155;border-radius:7px}
+.qlist li:first-child{color:var(--blue-lt);font-weight:500}
+.rbadge{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(30,58,138,.12);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.rp{display:flex;align-items:center;gap:10px}
+.rav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f97316,#fb923c);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.rname{font-size:13px;font-weight:700;color:#1e293b}
+.remail{font-size:11px;color:var(--muted)}
+.rscore{display:flex;align-items:center;gap:10px}
+.rring{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:conic-gradient(var(--green) 83%,#e2e8f0 0);display:flex;align-items:center;justify-content:center;position:relative}
+.rring::after{content:'';position:absolute;inset:6px;background:#fff;border-radius:50%}
+.rnum{position:relative;z-index:1;font-size:10px;font-weight:700;color:#1e293b}
+.rmeta{font-size:11px;color:var(--muted);line-height:1.6}
+.ppill{background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;display:inline-block;margin-bottom:2px}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;color:var(--blue-lt);border:1px solid #bfdbfe;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:16px}
+.ai-row{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border-radius:9px;padding:10px 14px;margin-bottom:6px;font-size:13px;color:#334155}
+.ai-num{width:20px;height:20px;border-radius:50%;background:var(--blue-lt);color:#fff;font-size:10px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.mtile{background:var(--bg);border-radius:11px;padding:15px 13px;display:flex;flex-direction:column;gap:5px;border:1.5px solid var(--border)}
+.mtile.hi{border-color:var(--blue-lt);background:#f0f4ff}
+.mico{font-size:22px}.mlbl{font-size:13px;font-weight:600;color:#1e293b}.msub{font-size:11px;color:var(--muted)}
+.drow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.drow:last-child{border:none}
+.dbadge{width:36px;height:36px;border-radius:9px;flex-shrink:0;border:1.5px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue)}
+.dbadge.on{background:#eff6ff;border-color:var(--blue-lt)}
+.dtitle{flex:1;font-size:13px;font-weight:500;color:#1e293b}
+.st{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.st.live{background:#dcfce7;color:#16a34a}.st.sc{background:#fef9c3;color:#a16207}.st.lk{background:#f1f5f9;color:var(--muted)}
+.cert{width:100%;background:linear-gradient(135deg,#1e3a8a 0%,#3b5bdb 100%);border-radius:14px;padding:24px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.cert::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(255,255,255,.07) 0%,transparent 50%)}
+.cert-rib{position:absolute;top:12px;right:12px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;padding:3px 9px;border-radius:20px}
+.cert-ico{font-size:34px;margin-bottom:8px;position:relative}
+.cert-hl{font-family:'DM Serif Display',serif;font-size:16px;position:relative}
+.cert-sl{font-size:11px;opacity:.7;position:relative;margin-top:2px}
+.cert-nm{font-size:22px;font-weight:700;margin:12px 0 3px;position:relative}
+.cert-co{font-size:11px;opacity:.8;position:relative}
+.cert-ft{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);position:relative;font-size:10px;opacity:.8}
+.cert-qr{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* ═══════════════════════════════════════════
+   CARD INNER UIs — SECTION 2 (sell/website)
+═══════════════════════════════════════════ */
+/* Card S0: Website builder sidebar */
+.wb-layout{display:grid;grid-template-columns:180px 1fr;gap:0;width:100%;height:240px;border-radius:10px;overflow:hidden;border:1.5px solid var(--border)}
+.wb-sidebar{background:var(--blue);padding:16px;display:flex;flex-direction:column;gap:6px}
+.wb-logo-row{display:flex;align-items:center;gap:7px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.15)}
+.wb-logo-dot{width:24px;height:24px;border-radius:6px;background:var(--orange);flex-shrink:0}
+.wb-logo-text{font-size:12px;font-weight:700;color:#fff}
+.wb-nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;transition:.15s}
+.wb-nav-item:hover,.wb-nav-item.active{background:rgba(255,255,255,.15)}
+.wb-nav-icon{font-size:14px}.wb-nav-label{font-size:11px;color:rgba(255,255,255,.85);font-weight:500}
+.wb-canvas{background:#f7f9ff;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.wb-topbar{background:#fff;border-radius:7px;padding:7px 12px;display:flex;align-items:center;gap:8px;border:1px solid var(--border)}
+.wb-topbar-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.wb-topbar-url{flex:1;font-size:10px;color:var(--muted)}
+.wb-hero-preview{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-lt) 100%);border-radius:7px;padding:12px;text-align:center}
+.wb-hero-title{font-size:11px;font-weight:700;color:#fff;margin-bottom:4px}
+.wb-hero-sub{font-size:9px;color:rgba(255,255,255,.7);margin-bottom:8px}
+.wb-hero-btn{background:var(--orange);color:#fff;border-radius:20px;padding:4px 12px;font-size:9px;font-weight:700;display:inline-block}
+.wb-block{background:#fff;border-radius:7px;padding:8px 12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.wb-block-label{font-size:10px;color:var(--muted);font-weight:500}
+.wb-drag{color:var(--border);font-size:14px;cursor:grab}
+.wb-badge{background:#dcfce7;color:#16a34a;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px}
+
+/* Card S1: Payment / monetize */
+.pay-layout{width:100%;display:flex;flex-direction:column;gap:12px}
+.pay-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.pay-gateways{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gw-tile{background:var(--bg);border-radius:9px;padding:10px 8px;text-align:center;border:1.5px solid var(--border);cursor:pointer;transition:.15s}
+.gw-tile.on{border-color:var(--blue-lt);background:#f0f4ff}
+.gw-icon{font-size:18px;display:block;margin-bottom:4px}
+.gw-name{font-size:10px;font-weight:600;color:#334155}
+.pay-coupon{background:var(--bg);border-radius:9px;padding:12px;border:1.5px dashed var(--border);display:flex;align-items:center;gap:10px}
+.coup-icon{font-size:20px}
+.coup-code{font-family:monospace;font-size:14px;font-weight:700;color:var(--blue);letter-spacing:.05em}
+.coup-save{background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:auto}
+.pay-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pstat{background:#fff;border-radius:9px;padding:10px 12px;border:1px solid var(--border);text-align:center}
+.pstat-val{font-size:16px;font-weight:700;color:var(--blue)}
+.pstat-lbl{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* Card S2: Lead capture / email */
+.lead-layout{width:100%;display:flex;flex-direction:column;gap:10px}
+.lead-form{background:var(--bg);border-radius:10px;padding:16px;border:1.5px solid var(--border)}
+.lead-form-title{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.lf-input{background:#fff;border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-size:12px;color:#334155;margin-bottom:6px;width:100%;display:flex;align-items:center;gap:8px}
+.lf-input-icon{font-size:13px;color:var(--muted)}
+.lf-placeholder{color:var(--muted);font-size:12px}
+.lf-submit{background:var(--blue-lt);color:#fff;border-radius:7px;padding:9px;font-size:12px;font-weight:600;text-align:center;cursor:pointer}
+.lead-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-step{background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:8px 12px;font-size:11px;font-weight:600;color:#334155;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.flow-step.trigger{border-color:var(--blue-lt);background:#f0f4ff;color:var(--blue-lt)}
+.flow-step.action{border-color:var(--green);background:#f0fdf4;color:#16a34a}
+.flow-arrow{color:var(--muted);font-size:14px}
+
+/* ═══════════════════════════════════════════
+   LIVE LEARNING SECTION
+═══════════════════════════════════════════ */
+.live-section{padding:80px 0;background:#fff}
+.live-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.live-text h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue);line-height:1.2;margin-bottom:16px}
+.live-text h2 em{font-style:italic;color:var(--blue-lt)}
+.live-text p{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:24px}
+.feature-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.feature-list li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:#334155;line-height:1.55}
+.feature-list li::before{content:'✓';flex-shrink:0;width:20px;height:20px;background:#dcfce7;color:#16a34a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+.live-visual{background:linear-gradient(135deg,#1e3a8a 0%,#3b5bdb 100%);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden}
+.live-visual::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 80% 20%,rgba(255,255,255,.08) 0%,transparent 50%)}
+.live-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;position:relative}
+.live-participant{background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.15)}
+.live-participant.host{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+.lp-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#fb923c);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;margin:0 auto 8px}
+.lp-name{font-size:11px;font-weight:600;color:#fff}
+.lp-role{font-size:10px;color:rgba(255,255,255,.6)}
+.live-toolbar{display:flex;gap:8px;justify-content:center;margin-top:14px;position:relative}
+.ltool{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:.2s}
+.ltool:hover{background:rgba(255,255,255,.25)}
+.live-badge{position:absolute;top:14px;right:14px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;display:flex;align-items:center;gap:4px}
+.live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ═══════════════════════════════════════════
+   ENGAGE SECTION
+═══════════════════════════════════════════ */
+.engage-section{padding:80px 0;background:var(--bg)}
+.engage-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.engage-visual{display:flex;flex-direction:column;gap:12px}
+.eng-card{background:#fff;border-radius:var(--radius);padding:20px;border:1.5px solid var(--border)}
+.eng-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.eng-card-icon{font-size:22px}
+.eng-card-title{font-size:14px;font-weight:700;color:var(--blue)}
+.eng-msg{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.eng-msg-avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.eng-msg-bubble{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:12px;color:#334155;line-height:1.5;flex:1}
+.eng-msg-bubble.sent{background:var(--blue-lt);color:#fff}
+.eng-text h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue);line-height:1.2;margin-bottom:16px}
+.eng-text h2 em{font-style:italic;color:var(--blue-lt)}
+.eng-text p{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:24px}
+
+/* ═══════════════════════════════════════════
+   MANAGE SECTION
+═══════════════════════════════════════════ */
+.manage-section{padding:80px 0;background:#fff}
+.manage-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.manage-text h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue);line-height:1.2;margin-bottom:16px}
+.manage-text h2 em{font-style:italic;color:var(--blue-lt)}
+.manage-visual{background:var(--bg);border-radius:var(--radius);padding:24px;border:1.5px solid var(--border)}
+.dash-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dash-stat{background:#fff;border-radius:10px;padding:14px;border:1px solid var(--border)}
+.dash-stat-val{font-size:20px;font-weight:700;color:var(--blue)}
+.dash-stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.dash-chart{background:#fff;border-radius:10px;padding:14px;border:1px solid var(--border)}
+.chart-label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:50px}
+.bar{flex:1;background:var(--blue-lt);border-radius:3px 3px 0 0;opacity:.7;transition:.3s}
+.bar:nth-child(4){opacity:1}
+
+/* ═══════════════════════════════════════════
+   WHY CHOOSE SECTION
+═══════════════════════════════════════════ */
+.why-section{padding:80px 0;background:var(--bg)}
+.why-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.why-text h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue);line-height:1.2;margin-bottom:24px}
+.why-text h2 em{font-style:italic;color:var(--blue-lt)}
+.accordion{display:flex;flex-direction:column;gap:0}
+.acc-item{border-bottom:1px solid var(--border)}
+.acc-header{display:flex;align-items:center;gap:14px;padding:16px 0;cursor:pointer;user-select:none}
+.acc-icon-box{width:36px;height:36px;border-radius:9px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.acc-title{font-size:15px;font-weight:600;color:#1e293b;flex:1}
+.acc-arrow{color:var(--muted);font-size:12px;transition:transform .25s}
+.acc-item.open .acc-arrow{transform:rotate(180deg)}
+.acc-body{font-size:14px;color:#475569;line-height:1.7;padding:0 0 16px 50px;display:none}
+.acc-item.open .acc-body{display:block}
+.why-visual{display:flex;flex-direction:column;gap:14px}
+.why-stat-card{background:#fff;border-radius:var(--radius);padding:24px;border:1.5px solid var(--border);text-align:center}
+.wsc-num{font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--blue-lt);line-height:1}
+.wsc-label{font-size:13px;color:var(--muted);margin-top:6px}
+.why-stats-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.why-trust{background:#fff;border-radius:var(--radius);padding:20px;border:1.5px solid var(--border)}
+.wt-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.wt-badges{display:flex;flex-wrap:wrap;gap:8px}
+.wt-badge{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600;color:#334155;display:flex;align-items:center;gap:5px}
+
+/* ═══════════════════════════════════════════
+   STORIES / SOCIAL PROOF
+═══════════════════════════════════════════ */
+.stories-section{padding:80px 0;background:#fff}
+.stories-head{text-align:center;margin-bottom:48px}
+.stories-head h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);color:var(--blue)}
+.stories-head h2 em{font-style:italic;color:var(--blue-lt)}
+.stories-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.story-card{background:var(--bg);border-radius:var(--radius);padding:28px;border:1.5px solid var(--border);display:flex;flex-direction:column;gap:16px;transition:box-shadow .2s,border-color .2s}
+.story-card:hover{border-color:var(--blue-lt);box-shadow:0 8px 32px rgba(59,91,219,.1)}
+.story-img{width:56px;height:56px;border-radius:var(--radius);overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--blue-lt));display:flex;align-items:center;justify-content:center;font-size:24px}
+.story-card h3{font-size:16px;font-weight:700;color:var(--blue)}
+.story-card p{font-size:13px;line-height:1.65;color:var(--muted)}
+.story-link{color:var(--blue-lt);font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;margin-top:auto}
+.story-link::after{content:'→';transition:transform .2s}
+.story-link:hover::after{transform:translateX(4px)}
+
+/* ═══════════════════════════════════════════
+   FINAL CTA
+═══════════════════════════════════════════ */
+.final-cta{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-lt) 100%);padding:80px 40px;text-align:center;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 50%,rgba(255,255,255,.07) 0%,transparent 50%),radial-gradient(circle at 80% 30%,rgba(255,255,255,.05) 0%,transparent 50%)}
+.final-cta h2{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);color:#fff;max-width:600px;margin:0 auto 16px;position:relative}
+.final-cta p{font-size:16px;color:rgba(255,255,255,.75);margin-bottom:32px;position:relative}
+.final-cta-btns{display:flex;gap:14px;justify-content:center;position:relative}
+.btn-white{background:#fff;color:var(--blue);padding:14px 30px;border-radius:50px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:.2s}
+.btn-white:hover{background:#f0f4ff;transform:translateY(-2px)}
+.btn-outline-white{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);padding:12px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-outline-white:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+
+/* ═══ FOOTER ═══ */
+.footer{background:#0f1f5c;color:rgba(255,255,255,.6);text-align:center;padding:28px 40px;font-size:13px}
+.footer a{color:rgba(255,255,255,.5);text-decoration:none;margin:0 10px}
+.footer a:hover{color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="hdr">
+  <a href="#" class="logo">Trainer<b>Central</b> <sub>by Zoho</sub></a>
+  <nav class="nav">
+    <a href="#">Features</a>
+    <a href="#">Pricing</a>
+    <a href="#">Customers</a>
+    <a href="#">Spotlight</a>
+    <a href="#">Community</a>
+    <a href="#">Company</a>
+    <a href="#" class="nav-cta">Start for free</a>
+  </nav>
+</header>
+
+<div class="pgbar-wrap"><div class="pgbar" id="pgBar"></div></div>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="eyebrow">The Complete Online Course Creation Platform</div>
+  <h1>Creators, Institutes,<br><em>and Enterprises</em></h1>
+  <p>Build, sell, and deliver world-class training from one beautifully simple platform. No juggling tools, no hidden fees.</p>
+  <div class="hero-btns">
+    <button class="btn-fill">Start for free</button>
+    <button class="btn-ghost">Book a demo</button>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll to explore</span>
+    <div class="scroll-wheel"></div>
+  </div>
+</section>
+
+<!-- ══ AUDIENCE ══ -->
+<section class="audience">
+  <div class="section-wrap">
+    <div class="audience-head">
+      <h2>Who is <em>TrainerCentral for?</em></h2>
+    </div>
+    <div class="audience-cards">
+      <div class="aud-card">
+        <div class="aud-icon">🎓</div>
+        <h3>Independent course creators</h3>
+        <p>For solo creators and experts to turn their expertise into income. Create, market, and sell courses with zero transaction fees, while building a loyal learner community.</p>
+        <a href="#" class="aud-link">Learn more</a>
+      </div>
+      <div class="aud-card">
+        <div class="aud-icon">🏢</div>
+        <h3>Training institutes &amp; consultants</h3>
+        <p>For training businesses delivering programs to external entities. Manage trainers, collect payments, track learners, and issue certificates — all from one platform.</p>
+        <a href="#" class="aud-link">Learn more</a>
+      </div>
+      <div class="aud-card">
+        <div class="aud-icon">🌐</div>
+        <h3>Enterprises and businesses</h3>
+        <p>For businesses looking to upskill employees, train partners, and educate customers. Host programs securely under your brand and integrate with existing systems.</p>
+        <a href="#" class="aud-link">Learn more</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section class="testimonials">
+  <div class="section-wrap">
+    <div class="test-head">
+      <h2>Trusted by <em>trainers worldwide</em></h2>
+    </div>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-profile">
+          <div class="test-avatar" style="background:linear-gradient(135deg,#3b5bdb,#6366f1)">AY</div>
+          <div><div class="test-name">Dr. Alok Yadav</div><div class="test-role">Director, YBI Foundation</div></div>
+        </div>
+        <div class="test-stars">★★★★★</div>
+        <div class="test-quote">"TrainerCentral is a very simple, easy-to-use interface. The pricing model is straightforward and honest. Zoho's reputation added to the credibility."</div>
+      </div>
+      <div class="test-card">
+        <div class="test-profile">
+          <div class="test-avatar" style="background:linear-gradient(135deg,#f97316,#fb923c)">JD</div>
+          <div><div class="test-name">Jay Dhami</div><div class="test-role">Founder, Respond Right</div></div>
+        </div>
+        <div class="test-stars">★★★★★</div>
+        <div class="test-quote">"Before TrainerCentral, we tried building our own ERP and LMS with Zoom integration — and failed. TrainerCentral turned out to be the all-in-one solution we needed."</div>
+      </div>
+      <div class="test-card">
+        <div class="test-profile">
+          <div class="test-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">JM</div>
+          <div><div class="test-name">John Macmahon</div><div class="test-role">Founder, Mind Works Academy</div></div>
+        </div>
+        <div class="test-stars">★★★★★</div>
+        <div class="test-quote">"I had the basics all set up, integrated with payments, with help from the support team. I did it myself, very quickly and easily using TrainerCentral."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     STICKY SECTION 1 — "Build courses that inspire"
+     5 slides: Assessment, AI Builder, Rich Media, Drip, Certificates
+══════════════════════════════════════════════ -->
+<div class="sticky-pre-title">
+  <h2>Powering every step of your <em>online training journey.</em></h2>
+</div>
+
+<div class="sticky-wrap" id="s1Wrap">
+  <div class="sticky-inner" id="s1Sticky">
+    <div class="card-area">
+      <div class="browser-frame">
+        <div class="browser-dots">
+          <span class="bdot bd-r"></span><span class="bdot bd-y"></span><span class="bdot bd-g"></span>
+          <div class="url-bar">trainercentral.com/courses</div>
+        </div>
+        <div class="card-stage" id="s1Stage">
+
+          <!-- Card 0: Assessment -->
+          <div class="sc-card is-active" data-i="0">
+            <div class="card-inner" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:24px;align-items:start">
+              <div>
+                <div class="qlabel">Select type</div>
+                <div class="qsel">Single choice question <span>▲</span></div>
+                <ul class="qlist">
+                  <li>Single choice question</li>
+                  <li>Boolean type (True/False)</li>
+                  <li>Fill in the blanks</li>
+                  <li>Multiple choice question</li>
+                  <li>Essay</li>
+                </ul>
+              </div>
+              <div class="rbadge">
+                <div class="rp"><div class="rav">AK</div><div><div class="rname">Alisha Khan</div><div class="remail">alisha.k@zylker.com</div></div></div>
+                <div class="rscore">
+                  <div class="rring"><span class="rnum">83%</span></div>
+                  <div class="rmeta"><span class="ppill">Pass</span><br>Date: 10 Dec, 2026<br>Time: 05:01 PM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 1: AI Builder -->
+          <div class="sc-card is-b1" data-i="1">
+            <div class="card-inner">
+              <div class="ai-chip">✦ AI Course Builder</div>
+              <div class="ai-row"><span class="ai-num">1</span>Introduction to Digital Marketing</div>
+              <div class="ai-row"><span class="ai-num">2</span>SEO Fundamentals &amp; Keyword Strategy</div>
+              <div class="ai-row"><span class="ai-num">3</span>Content Marketing &amp; Storytelling</div>
+              <div class="ai-row"><span class="ai-num">4</span>Social Media Advertising</div>
+              <div class="ai-row" style="opacity:.5"><span class="ai-num">5</span>Analytics &amp; Performance Tracking</div>
+            </div>
+          </div>
+
+          <!-- Card 2: Rich Media -->
+          <div class="sc-card is-b2" data-i="2">
+            <div class="card-inner">
+              <div class="qlabel" style="margin-bottom:14px">Add lesson content</div>
+              <div class="mgrid">
+                <div class="mtile hi"><span class="mico">🎬</span><span class="mlbl">Video</span><span class="msub">HD upload or YouTube</span></div>
+                <div class="mtile"><span class="mico">🎧</span><span class="mlbl">Audio</span><span class="msub">Podcast-style lessons</span></div>
+                <div class="mtile"><span class="mico">📊</span><span class="mlbl">Slides</span><span class="msub">PowerPoint / PDF</span></div>
+                <div class="mtile"><span class="mico">📝</span><span class="mlbl">Text</span><span class="msub">Rich text editor</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Drip -->
+          <div class="sc-card" data-i="3">
+            <div class="card-inner">
+              <div class="qlabel" style="margin-bottom:12px">Content release schedule</div>
+              <div class="drow"><div class="dbadge on">D1</div><div class="dtitle">Module 1 — Foundations</div><span class="st live">Live</span></div>
+              <div class="drow"><div class="dbadge on">D7</div><div class="dtitle">Module 2 — Deep Dive</div><span class="st live">Live</span></div>
+              <div class="drow"><div class="dbadge">D14</div><div class="dtitle">Module 3 — Application</div><span class="st sc">Scheduled</span></div>
+              <div class="drow"><div class="dbadge">D21</div><div class="dtitle">Module 4 — Final Project</div><span class="st lk">Locked</span></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Certificate -->
+          <div class="sc-card" data-i="4">
+            <div class="card-inner">
+              <div class="cert">
+                <span class="cert-rib">LinkedIn Ready</span>
+                <div class="cert-ico">🏆</div>
+                <div class="cert-hl">Certificate of Completion</div>
+                <div class="cert-sl">This certifies that</div>
+                <div class="cert-nm">Alisha Khan</div>
+                <div class="cert-co">successfully completed<br><strong>Digital Marketing Mastery</strong></div>
+                <div class="cert-ft"><span>10 Dec 2026</span><div class="cert-qr">📱</div><span>ID: TC-8823-KXA</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /card-stage -->
+        <div class="stage-dots" id="s1Dots">
+          <div class="sdot on" data-di="0"></div><div class="sdot" data-di="1"></div>
+          <div class="sdot" data-di="2"></div><div class="sdot" data-di="3"></div>
+          <div class="sdot" data-di="4"></div>
+        </div>
+      </div>
+    </div><!-- /card-area -->
+
+    <div class="sticky-bottom">
+      <div class="headings-wrap" id="s1Heads">
+        <div class="s-heading active" data-hi="0">Build courses<br>that inspire</div>
+        <div class="s-heading"        data-hi="1">Build courses<br>that inspire</div>
+        <div class="s-heading"        data-hi="2">Add rich media<br>to every lesson</div>
+        <div class="s-heading"        data-hi="3">Control the<br>learning journey</div>
+        <div class="s-heading"        data-hi="4">Reward learners<br>with branded certs</div>
+      </div>
+      <div class="desc-arrows">
+        <div class="descs-wrap" id="s1Descs">
+          <div class="s-desc active" data-di="0">Design engaging assessments with timed quizzes, graded tests, and assignments that include built-in instructor feedback.</div>
+          <div class="s-desc"        data-di="1">Create complete online courses quickly with an AI-assisted builder that drafts outlines, lessons, and quizzes for you.</div>
+          <div class="s-desc"        data-di="2">Add rich media such as videos, audio, slides, and PDFs to bring lessons alive and keep learners fully engaged.</div>
+          <div class="s-desc"        data-di="3">Control the learning journey by scheduling content to drip over time and setting prerequisites for key lessons.</div>
+          <div class="s-desc"        data-di="4">Reward learners with fully customizable, branded certificates that can be shared on LinkedIn or verified with a QR code.</div>
+        </div>
+        <div class="arrows">
+          <button class="arrbtn" id="s1Up"   disabled>▲</button>
+          <button class="arrbtn" id="s1Down">▼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /s1Wrap -->
+
+
+<!-- ══════════════════════════════════════════════
+     STICKY SECTION 2 — "Sell from your own site"
+     3 slides: Website Builder, Monetize Globally, Lead Capture
+══════════════════════════════════════════════ -->
+<div class="sticky-pre-title" style="background:var(--bg)">
+  <h2>Everything you need to <em>grow your training business.</em></h2>
+</div>
+
+<div class="sticky-wrap" id="s2Wrap">
+  <div class="sticky-inner" id="s2Sticky" style="background:var(--bg)">
+    <div class="card-area">
+      <div class="browser-frame">
+        <div class="browser-dots">
+          <span class="bdot bd-r"></span><span class="bdot bd-y"></span><span class="bdot bd-g"></span>
+          <div class="url-bar">trainercentral.com/website-builder</div>
+        </div>
+        <div class="card-stage" id="s2Stage" style="background:#eaf0fb">
+
+          <!-- Card S0: Website builder -->
+          <div class="sc-card is-active" data-i="0">
+            <div class="card-inner">
+              <div class="wb-layout">
+                <div class="wb-sidebar">
+                  <div class="wb-logo-row">
+                    <div class="wb-logo-dot"></div>
+                    <span class="wb-logo-text">My Academy</span>
+                  </div>
+                  <div class="wb-nav-item active"><span class="wb-nav-icon">🏠</span><span class="wb-nav-label">Home</span></div>
+                  <div class="wb-nav-item"><span class="wb-nav-icon">📚</span><span class="wb-nav-label">Courses</span></div>
+                  <div class="wb-nav-item"><span class="wb-nav-icon">👤</span><span class="wb-nav-label">About</span></div>
+                  <div class="wb-nav-item"><span class="wb-nav-icon">📬</span><span class="wb-nav-label">Contact</span></div>
+                  <div class="wb-nav-item" style="margin-top:auto"><span class="wb-nav-icon">⚙️</span><span class="wb-nav-label">Settings</span></div>
+                </div>
+                <div class="wb-canvas">
+                  <div class="wb-topbar">
+                    <div class="wb-topbar-dot"></div><div class="wb-topbar-dot"></div><div class="wb-topbar-dot"></div>
+                    <div class="wb-topbar-url">myacademy.trainercentral.com</div>
+                  </div>
+                  <div class="wb-hero-preview">
+                    <div class="wb-hero-title">Master Digital Marketing</div>
+                    <div class="wb-hero-sub">Join 2,400+ learners worldwide</div>
+                    <div class="wb-hero-btn">Enroll Now →</div>
+                  </div>
+                  <div class="wb-block"><span class="wb-block-label">📦 Course Grid Section</span><span class="wb-drag">⠿</span></div>
+                  <div class="wb-block"><span class="wb-block-label">⭐ Testimonials</span><span class="wb-badge">SEO Ready</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card S1: Payment / monetize -->
+          <div class="sc-card is-b1" data-i="1">
+            <div class="card-inner">
+              <div class="pay-layout">
+                <div class="pay-header">Payment gateways</div>
+                <div class="pay-gateways">
+                  <div class="gw-tile on"><span class="gw-icon">💳</span><span class="gw-name">Stripe</span></div>
+                  <div class="gw-tile on"><span class="gw-icon">🅿️</span><span class="gw-name">PayPal</span></div>
+                  <div class="gw-tile"><span class="gw-icon">🏦</span><span class="gw-name">Razorpay</span></div>
+                  <div class="gw-tile"><span class="gw-icon">🌏</span><span class="gw-name">+14 more</span></div>
+                </div>
+                <div class="pay-coupon">
+                  <span class="coup-icon">🏷️</span>
+                  <span class="coup-code">LAUNCH50</span>
+                  <span class="coup-save">50% OFF</span>
+                </div>
+                <div class="pay-stats">
+                  <div class="pstat"><div class="pstat-val">$0</div><div class="pstat-lbl">Transaction fee</div></div>
+                  <div class="pstat"><div class="pstat-val">15+</div><div class="pstat-lbl">Gateways</div></div>
+                  <div class="pstat"><div class="pstat-val">180+</div><div class="pstat-lbl">Countries</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card S2: Lead capture -->
+          <div class="sc-card is-b2" data-i="2">
+            <div class="card-inner">
+              <div class="lead-layout">
+                <div class="lead-form">
+                  <div class="lead-form-title">📋 Custom enrolment form</div>
+                  <div class="lf-input"><span class="lf-input-icon">👤</span><span class="lf-placeholder">Full name</span></div>
+                  <div class="lf-input"><span class="lf-input-icon">✉️</span><span class="lf-placeholder">Email address</span></div>
+                  <div class="lf-input"><span class="lf-input-icon">🏢</span><span class="lf-placeholder">Company / Organisation</span></div>
+                  <div class="lf-submit">Submit &amp; Enrol →</div>
+                </div>
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:4px 0 6px">Automation workflow</div>
+                <div class="lead-flow">
+                  <div class="flow-step trigger">📥 Form submit</div>
+                  <span class="flow-arrow">→</span>
+                  <div class="flow-step action">✉️ Welcome email</div>
+                  <span class="flow-arrow">→</span>
+                  <div class="flow-step action">📚 Enrol in course</div>
+                  <span class="flow-arrow">→</span>
+                  <div class="flow-step">🔔 Notify trainer</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /card-stage -->
+        <div class="stage-dots" id="s2Dots">
+          <div class="sdot on" data-di="0"></div>
+          <div class="sdot"    data-di="1"></div>
+          <div class="sdot"    data-di="2"></div>
+        </div>
+      </div>
+    </div><!-- /card-area -->
+
+    <div class="sticky-bottom" style="background:var(--bg)">
+      <div class="headings-wrap" id="s2Heads">
+        <div class="s-heading active" data-hi="0">Sell from<br>your own site</div>
+        <div class="s-heading"        data-hi="1">Monetize<br>globally</div>
+        <div class="s-heading"        data-hi="2">Capture &amp;<br>nurture leads</div>
+      </div>
+      <div class="desc-arrows">
+        <div class="descs-wrap" id="s2Descs">
+          <div class="s-desc active" data-di="0">Build a professional, SEO-ready training website with a no-code, drag-and-drop builder and fully white-label it using your own domain, branding, and design.</div>
+          <div class="s-desc"        data-di="1">Monetize globally with integrated payment gateways, while increasing revenue through discounts, coupons, and course bundles — with zero transaction fees.</div>
+          <div class="s-desc"        data-di="2">Capture and nurture leads with custom forms, targeted email campaigns, and marketing automation via tools like Zoho Flow or Zapier.</div>
+        </div>
+        <div class="arrows">
+          <button class="arrbtn" id="s2Up"   disabled>▲</button>
+          <button class="arrbtn" id="s2Down">▼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /s2Wrap -->
+
+
+<!-- ══ LIVE LEARNING ══ -->
+<section class="live-section">
+  <div class="section-wrap">
+    <div class="live-inner">
+      <div class="live-text">
+        <div class="eyebrow" style="margin-bottom:12px">Virtual Classroom</div>
+        <h2>Deliver live &amp; <em>self-paced learning</em></h2>
+        <p>Run HD live classes directly inside TrainerCentral's virtual classroom — no third-party tools needed.</p>
+        <ul class="feature-list">
+          <li>Offer self-paced, live, or blended courses in the style that best fits your audience.</li>
+          <li>Record every session and make replays available so learners can review lessons anytime.</li>
+          <li>Run HD live classes with screen sharing, polls, Q&amp;A, and breakout rooms built in.</li>
+          <li>Give learners a seamless mobile experience — watch, join live, take tests, all in one app.</li>
+        </ul>
+      </div>
+      <div class="live-visual">
+        <div class="live-badge">● LIVE</div>
+        <div class="live-grid">
+          <div class="live-participant host">
+            <div class="lp-avatar">JD</div>
+            <div class="lp-name">Jay Dhami</div>
+            <div class="lp-role">Host · Trainer</div>
+          </div>
+          <div class="live-participant">
+            <div class="lp-avatar" style="background:linear-gradient(135deg,#3b5bdb,#6366f1)">AK</div>
+            <div class="lp-name">Alisha Khan</div>
+            <div class="lp-role">Learner</div>
+          </div>
+          <div class="live-participant">
+            <div class="lp-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">MR</div>
+            <div class="lp-name">Maya Rao</div>
+            <div class="lp-role">Learner</div>
+          </div>
+          <div class="live-participant">
+            <div class="lp-avatar" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">+47</div>
+            <div class="lp-name">47 others</div>
+            <div class="lp-role">In this session</div>
+          </div>
+        </div>
+        <div class="live-toolbar">
+          <div class="ltool">🎤</div>
+          <div class="ltool">📹</div>
+          <div class="ltool">🖥️</div>
+          <div class="ltool">📊</div>
+          <div class="ltool">💬</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ENGAGE ══ -->
+<section class="engage-section">
+  <div class="section-wrap">
+    <div class="engage-inner">
+      <div class="engage-visual">
+        <div class="eng-card">
+          <div class="eng-card-header"><span class="eng-card-icon">💬</span><div class="eng-card-title">Lesson Discussion — Module 3</div></div>
+          <div class="eng-msg">
+            <div class="eng-msg-avatar" style="background:linear-gradient(135deg,#f97316,#fb923c)">AK</div>
+            <div class="eng-msg-bubble">This section on keyword clustering was really eye-opening! Could you share more resources on SERP intent?</div>
+          </div>
+          <div class="eng-msg" style="flex-direction:row-reverse">
+            <div class="eng-msg-avatar" style="background:linear-gradient(135deg,#1e3a8a,#3b5bdb)">JD</div>
+            <div class="eng-msg-bubble sent">Great question! Check the bonus PDF in Module 4. I've also linked a Semrush guide there.</div>
+          </div>
+        </div>
+        <div class="eng-card">
+          <div class="eng-card-header"><span class="eng-card-icon">📢</span><div class="eng-card-title">Announcement from Jay Dhami</div></div>
+          <div style="font-size:13px;color:#475569;line-height:1.65">🎉 <strong>Module 5 is now live!</strong> Dive into your final capstone project. Submissions close Dec 20 — good luck everyone!</div>
+        </div>
+      </div>
+      <div class="eng-text">
+        <div class="eyebrow" style="margin-bottom:12px">Learner Engagement</div>
+        <h2>Engage &amp; <em>support learners</em></h2>
+        <p>Build vibrant communities and keep learners motivated from day one to certificate.</p>
+        <ul class="feature-list">
+          <li>Build communities with discussion spaces and per-lesson threads that keep learners talking.</li>
+          <li>Keep everyone informed with announcements that reach all learners at once.</li>
+          <li>Give each learner a personal dashboard to track progress, upcoming sessions, and certificates.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MANAGE ══ -->
+<section class="manage-section">
+  <div class="section-wrap">
+    <div class="manage-inner">
+      <div class="manage-text">
+        <div class="eyebrow" style="margin-bottom:12px">Admin &amp; Analytics</div>
+        <h2>Manage &amp; scale <em>with confidence</em></h2>
+        <p>Oversee your entire training business from one unified dashboard.</p>
+        <ul class="feature-list">
+          <li>Unified dashboard showing enrollments, revenue, completion rates, and engagement in real time.</li>
+          <li>Assign roles and permissions to trainers, team members, and admins efficiently.</li>
+          <li>Enterprise-grade security: SSO, MFA, field-level encryption, and role-based access controls.</li>
+          <li>Generate and export detailed reports on learner activity and financial performance.</li>
+        </ul>
+      </div>
+      <div class="manage-visual">
+        <div class="dash-row">
+          <div class="dash-stat"><div class="dash-stat-val">2,847</div><div class="dash-stat-lbl">Active learners</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">$18.4k</div><div class="dash-stat-lbl">Revenue this month</div></div>
+        </div>
+        <div class="dash-row">
+          <div class="dash-stat"><div class="dash-stat-val">84%</div><div class="dash-stat-lbl">Completion rate</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">312</div><div class="dash-stat-lbl">Certs issued</div></div>
+        </div>
+        <div class="dash-chart">
+          <div class="chart-label">Enrollments — last 7 days</div>
+          <div class="chart-bars">
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:75%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHY CHOOSE ══ -->
+<section class="why-section">
+  <div class="section-wrap">
+    <div class="why-inner">
+      <div>
+        <div class="why-text"><h2>Why choose <em>TrainerCentral</em></h2></div>
+        <div class="accordion">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-box">⚙️</div>
+              <div class="acc-title">One platform. Total control.</div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">No juggling between tools. TrainerCentral brings everything — course building, teaching, selling, tracking — under one roof. You stay in control.</div>
+            <div style="border-bottom:1px solid var(--border)"></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-box">💡</div>
+              <div class="acc-title">No tech skills needed</div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">You don't need to be a tech expert. Build your website, set up automations, and customize the learner journey — without touching code.</div>
+            <div style="border-bottom:1px solid var(--border)"></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-box">📈</div>
+              <div class="acc-title">Grows with you</div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">Whether you're just starting or managing training across hundreds of learners, TrainerCentral is built to scale with your needs — without slowing you down.</div>
+            <div style="border-bottom:1px solid var(--border)"></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)">
+              <div class="acc-icon-box">🛡️</div>
+              <div class="acc-title">Secure and reliable</div>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">ISO 27001, SOC 2 Type II certified. Your data is safe, and your training always runs. We handle hosting, security, and updates — no downtime headaches.</div>
+          </div>
+        </div>
+      </div>
+      <div class="why-visual">
+        <div class="why-stat-card">
+          <div class="wsc-num">50,000+</div>
+          <div class="wsc-label">Trainers &amp; creators on TrainerCentral</div>
+        </div>
+        <div class="why-stats-row">
+          <div class="why-stat-card">
+            <div class="wsc-num">180+</div>
+            <div class="wsc-label">Countries supported</div>
+          </div>
+          <div class="why-stat-card">
+            <div class="wsc-num">$0</div>
+            <div class="wsc-label">Transaction fees charged</div>
+          </div>
+        </div>
+        <div class="why-trust">
+          <div class="wt-title">Security certifications</div>
+          <div class="wt-badges">
+            <span class="wt-badge">🔒 ISO 27001</span>
+            <span class="wt-badge">🔒 ISO 27701</span>
+            <span class="wt-badge">✅ SOC 2 Type II</span>
+            <span class="wt-badge">🇪🇺 GDPR</span>
+            <span class="wt-badge">🇪🇸 ENS Spain</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STORIES ══ -->
+<section class="stories-section">
+  <div class="section-wrap">
+    <div class="stories-head">
+      <h2>Real trainers. <em>Real success.</em></h2>
+    </div>
+    <div class="stories-grid">
+      <div class="story-card">
+        <div class="story-img">🏋️</div>
+        <h3>YBI Foundation</h3>
+        <p>Delivered entrepreneurship training to 10,000+ youth across India using TrainerCentral's live classroom and certification tools.</p>
+        <a href="#" class="story-link">Read story</a>
+      </div>
+      <div class="story-card">
+        <div class="story-img">🎵</div>
+        <h3>UKS School of Mrudangam</h3>
+        <p>Brought traditional mrudangam music education to global learners — from Chennai to learners in 24 countries.</p>
+        <a href="#" class="story-link">Read story</a>
+      </div>
+      <div class="story-card">
+        <div class="story-img">💼</div>
+        <h3>Respond Right</h3>
+        <p>Replaced a custom-built ERP and Zoom integration mess with one platform — and launched their first paid cohort in under a week.</p>
+        <a href="#" class="story-link">Read story</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="final-cta">
+  <h2>Get started in the world of course creation</h2>
+  <p>No credit card required. 15-day free trial on all paid plans.</p>
+  <div class="final-cta-btns">
+    <button class="btn-white">Start for free</button>
+    <button class="btn-outline-white">Book a demo</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>© 2026 Zoho Corporation Pvt. Ltd. All Rights Reserved.</div>
+  <div style="margin-top:10px">
+    <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+    <a href="#">Security</a><a href="#">Contact Us</a>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════
+   Accordion toggle
+════════════════════════════════════════════ */
+function toggleAcc(header) {
+  var item = header.parentElement;
+  var isOpen = item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(function(i){ i.classList.remove('open'); });
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ════════════════════════════════════════════
+   Reusable sticky scroll factory
+   makeStickySection(config) returns a teardown fn
+════════════════════════════════════════════ */
+function makeStickySection(cfg) {
+  var wrap    = document.getElementById(cfg.wrapId);
+  var sticky  = document.getElementById(cfg.stickyId);
+  var cards   = Array.from(document.querySelectorAll('#' + cfg.stageId + ' .sc-card'));
+  var dots    = Array.from(document.querySelectorAll('#' + cfg.dotsId  + ' .sdot'));
+  var heads   = Array.from(document.querySelectorAll('#' + cfg.headsId + ' .s-heading'));
+  var descs   = Array.from(document.querySelectorAll('#' + cfg.descsId + ' .s-desc'));
+  var btnUp   = document.getElementById(cfg.upId);
+  var btnDown = document.getElementById(cfg.downId);
+  var total   = cfg.total;
+  var pxStep  = cfg.pxStep || 320;
+  var hh      = 64;
+  var current = 0;
+
+  function setHeight() {
+    wrap.style.height = sticky.offsetHeight + pxStep * (total + 1) + 'px';
+  }
+  setHeight();
+  window.addEventListener('resize', setHeight);
+
+  function goTo(idx) {
+    idx = Math.max(0, Math.min(total - 1, idx));
+    if (idx === current) return;
+    current = idx;
+    cards.forEach(function(c, i) {
+      c.classList.remove('is-active','is-b1','is-b2');
+      var d = i - idx;
+      if (d === 0) c.classList.add('is-active');
+      if (d === 1) c.classList.add('is-b1');
+      if (d === 2) c.classList.add('is-b2');
+    });
+    dots.forEach(function(d)  { d.classList.toggle('on',     parseInt(d.dataset.di) === idx); });
+    heads.forEach(function(h) { h.classList.toggle('active', parseInt(h.dataset.hi) === idx); });
+    descs.forEach(function(d) { d.classList.toggle('active', parseInt(d.dataset.di) === idx); });
+    btnUp.disabled   = (idx === 0);
+    btnDown.disabled = (idx === total - 1);
+  }
+
+  function onScroll() {
+    var into = -(wrap.getBoundingClientRect().top) + hh;
+    if (into < 0 || into > wrap.offsetHeight - sticky.offsetHeight) return;
+    goTo(Math.min(total-1, Math.max(0, Math.round(into / pxStep))));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  dots.forEach(function(d) {
+    d.addEventListener('click', function() {
+      window.scrollTo({ top: wrap.offsetTop - hh + parseInt(d.dataset.di) * pxStep, behavior:'smooth' });
+    });
+  });
+  btnUp.addEventListener('click', function() {
+    window.scrollTo({ top: wrap.offsetTop - hh + (current-1) * pxStep, behavior:'smooth' });
+  });
+  btnDown.addEventListener('click', function() {
+    window.scrollTo({ top: wrap.offsetTop - hh + (current+1) * pxStep, behavior:'smooth' });
+  });
+}
+
+/* ════════════════════════════════════════════
+   Progress bar
+════════════════════════════════════════════ */
+var pgBar = document.getElementById('pgBar');
+window.addEventListener('scroll', function() {
+  var tot = document.body.scrollHeight - window.innerHeight;
+  pgBar.style.width = (window.scrollY / tot * 100).toFixed(1) + '%';
+}, { passive: true });
+
+/* ════════════════════════════════════════════
+   Init both sticky sections
+════════════════════════════════════════════ */
+makeStickySection({
+  wrapId:'s1Wrap', stickyId:'s1Sticky', stageId:'s1Stage',
+  dotsId:'s1Dots', headsId:'s1Heads', descsId:'s1Descs',
+  upId:'s1Up', downId:'s1Down',
+  total: 5, pxStep: 320
+});
+
+makeStickySection({
+  wrapId:'s2Wrap', stickyId:'s2Sticky', stageId:'s2Stage',
+  dotsId:'s2Dots', headsId:'s2Heads', descsId:'s2Descs',
+  upId:'s2Up', downId:'s2Down',
+  total: 3, pxStep: 320
+});
+</script>
+</body>
+</html>
